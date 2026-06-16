@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track Google Cloud BigQuery releases and features. Select updates and tweet them instantly.">
+    <title>BigQuery Release Notes Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="glow-backdrop"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar Dashboard -->
+        <aside class="app-sidebar">
+            <div class="brand-section">
+                <div class="logo-wrapper">
+                    <i class="fa-solid fa-database logo-icon"></i>
+                    <span class="logo-pulse"></span>
+                </div>
+                <div class="brand-text">
+                    <h1>BigQuery Release Hub</h1>
+                    <p>Developer Release Feed</p>
+                </div>
+            </div>
+
+            <!-- Stats Widget -->
+            <div class="stats-panel glass-panel">
+                <div class="stat-item">
+                    <span class="stat-value" id="stats-total-count">0</span>
+                    <span class="stat-label">Total Updates</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stats-last-updated">-</span>
+                    <span class="stat-label">Last Checked</span>
+                </div>
+            </div>
+
+            <!-- Interactive Filters -->
+            <div class="filter-section">
+                <h2>Filter Updates</h2>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search keywords..." autocomplete="off">
+                </div>
+                
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all" id="filter-all">
+                        <i class="fa-solid fa-list"></i> All Updates
+                    </button>
+                    <button class="filter-btn" data-filter="feature" id="filter-feature">
+                        <i class="fa-solid fa-star text-feature"></i> Features
+                    </button>
+                    <button class="filter-btn" data-filter="change" id="filter-change">
+                        <i class="fa-solid fa-arrows-rotate text-change"></i> Changes
+                    </button>
+                    <button class="filter-btn" data-filter="deprecation" id="filter-deprecation">
+                        <i class="fa-solid fa-triangle-exclamation text-deprecation"></i> Deprecations
+                    </button>
+                    <button class="filter-btn" data-filter="fix" id="filter-fix">
+                        <i class="fa-solid fa-wrench text-fix"></i> Fixes
+                    </button>
+                </div>
+            </div>
+
+            <!-- Control Actions -->
+            <div class="actions-section">
+                <button id="refresh-btn" class="primary-btn btn-glow">
+                    <span class="btn-content">
+                        <i class="fa-solid fa-rotate-right" id="refresh-icon"></i>
+                        <span id="refresh-btn-text">Refresh Feed</span>
+                    </span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Header bar -->
+            <header class="main-header glass-panel">
+                <div class="header-welcome">
+                    <h2>Latest Release Logs</h2>
+                    <p>Real-time official release logs from Google Cloud BigQuery feed</p>
+                </div>
+                <div class="header-theme-badge">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> Live Feed Sync
+                </div>
+            </header>
+
+            <!-- Grid Layout for Feed + Preview -->
+            <div class="content-grid">
+                <!-- Feed Section -->
+                <section class="feed-section">
+                    <div id="feed-loading" class="feed-loading-state hidden">
+                        <div class="spinner-orbit">
+                            <div class="orbit"></div>
+                            <div class="orbit"></div>
+                            <div class="orbit"></div>
+                        </div>
+                        <p>Syncing release feed...</p>
+                    </div>
+
+                    <div id="feed-empty" class="feed-empty-state hidden">
+                        <i class="fa-solid fa-inbox empty-icon"></i>
+                        <h3>No release notes match your search</h3>
+                        <p>Try clearing filters or search terms.</p>
+                    </div>
+
+                    <div id="release-feed" class="release-timeline">
+                        <!-- Dynamic update cards will be injected here -->
+                    </div>
+                </section>
+
+                <!-- Twitter Composer Panel -->
+                <section class="composer-section">
+                    <div class="composer-sticky">
+                        <div class="composer-card glass-panel" id="tweet-composer">
+                            <div class="composer-header">
+                                <i class="fa-brands fa-x-twitter twitter-brand-icon"></i>
+                                <h3>Tweet Composer</h3>
+                            </div>
+                            
+                            <div class="composer-placeholder-state" id="composer-empty-state">
+                                <i class="fa-solid fa-square-rss icon-rss"></i>
+                                <h4>No Update Selected</h4>
+                                <p>Select any individual release card on the left to customize and tweet about it.</p>
+                            </div>
+
+                            <div class="composer-active-state hidden" id="composer-content-state">
+                                <div class="selected-summary">
+                                    <span class="summary-badge" id="composer-badge">Feature</span>
+                                    <span class="summary-date" id="composer-date">June 15, 2026</span>
+                                </div>
+                                
+                                <label for="tweet-textarea" class="sr-only">Tweet content</label>
+                                <textarea id="tweet-textarea" rows="6" maxlength="280" placeholder="Compose your tweet..."></textarea>
+                                
+                                <div class="character-progress-container">
+                                    <div class="progress-bar-bg">
+                                        <div class="progress-bar-fill" id="char-progress"></div>
+                                    </div>
+                                    <span class="char-counter" id="char-counter">280</span>
+                                </div>
+
+                                <div class="tweet-preview-card">
+                                    <span class="preview-label">Live Preview</span>
+                                    <div class="preview-box">
+                                        <div class="twitter-avatar">
+                                            <i class="fa-solid fa-user"></i>
+                                        </div>
+                                        <div class="twitter-tweet-body">
+                                            <span class="twitter-user-name">You <span class="twitter-handle">@handle</span></span>
+                                            <p class="preview-text" id="live-tweet-preview"></p>
+                                            <div class="preview-link-card">
+                                                <i class="fa-solid fa-link"></i>
+                                                <span class="link-text" id="preview-link">docs.cloud.google.com</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button id="tweet-btn" class="tweet-submit-btn">
+                                    <i class="fa-brands fa-x-twitter"></i> Post to X
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-notification hidden">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <span class="toast-message">Success!</span>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
